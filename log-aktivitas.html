@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Aktivitas - Sistem Absensi Guru</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h5><i class="bi bi-diagram-3"></i> Absensi Guru</h5>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="dashboard-superadmin.html">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="#" onclick="event.preventDefault();">
+                        <i class="bi bi-database-fill me-2"></i> Master Data
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </a>
+                    <ul class="sidebar-submenu">
+                        <li><a href="master-guru.html"><i class="bi bi-people me-2"></i> Data Guru</a></li>
+                        <li><a href="master-kelas.html"><i class="bi bi-building me-2"></i> Data Kelas</a></li>
+                        <li><a href="master-mapel.html"><i class="bi bi-book me-2"></i> Data Mapel</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="jadwal-mapel.html">
+                        <i class="bi bi-calendar2-week me-2"></i> Jadwal Mapel
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="bi bi-gear-fill me-2"></i> Pengaturan
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="navbar-top">
+                <div class="navbar-brand-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+                
+                <div class="navbar-right">
+                    <div style="text-align: right; font-size: 14px; color: #6b7280;">
+                        <div id="current-time" style="font-weight: 600; color: #111827;">--:--:--</div>
+                    </div>
+                    
+                    <div class="navbar-user" data-bs-toggle="dropdown">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 18px;">
+                            A
+                        </div>
+                        <div class="navbar-user-info">
+                            <p class="user-name">Admin User</p>
+                            <p class="user-role">Superadmin</p>
+                        </div>
+                    </div>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <h1><i class="bi bi-clock-history"></i> Log Aktivitas</h1>
+                <p style="margin-top: 10px; color: #6b7280;">Catatan lengkap semua aktivitas dalam sistem</p>
+            </div>
+            
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+                <!-- Filter -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label"><i class="bi bi-calendar-event"></i> Dari Tanggal</label>
+                                <input type="date" class="form-control" id="tanggal-dari" value="2025-11-06">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label"><i class="bi bi-calendar-event"></i> Sampai Tanggal</label>
+                                <input type="date" class="form-control" id="tanggal-sampai" value="2025-11-13">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label"><i class="bi bi-person"></i> User</label>
+                                <select class="form-select" id="user-filter">
+                                    <option value="">Semua User</option>
+                                    <option value="admin">Admin User</option>
+                                    <option value="rina">Rina Wijaya</option>
+                                    <option value="budi">Budi Santoso</option>
+                                    <option value="sistem">Sistem</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary me-2" onclick="refreshTable()" style="margin-top: 32px;">
+                                    <i class="bi bi-arrow-clockwise me-2"></i> Filter
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="printLog()">
+                                    <i class="bi bi-printer me-2"></i> Cetak
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alert -->
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Total Log:</strong> 125 aktivitas tercatat | <strong>Periode:</strong> 7 hari terakhir
+                </div>
+                
+                <!-- Table -->
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table mb-0" id="log-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">No</th>
+                                    <th>Waktu</th>
+                                    <th>User</th>
+                                    <th>Aksi</th>
+                                    <th>Modul</th>
+                                    <th>Detail</th>
+                                    <th style="width: 80px;">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Row 1 -->
+                                <tr data-id="1" data-waktu="2025-11-13 14:35:22" data-user="Admin User" data-aksi="Create" data-modul="Master Guru" data-detail="Menambah guru baru: Farah Azizah" data-status="success">
+                                    <td>1</td>
+                                    <td><small><strong>2025-11-13 14:35:22</strong></small></td>
+                                    <td><small>Admin User</small></td>
+                                    <td><span class="badge bg-success">Create</span></td>
+                                    <td>Master Guru</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-1">
+                                            <small>Menambah guru baru</small>
+                                        </a>
+                                        <div class="collapse" id="detail-1">
+                                            <small style="color: #6b7280;">Nama: Farah Azizah | NIP: 199108151234 | Mapel: Pemrograman Web</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">✅ Sukses</span></td>
+                                </tr>
+                                
+                                <!-- Row 2 -->
+                                <tr data-id="2" data-waktu="2025-11-13 13:45:10" data-user="Budi Santoso" data-aksi="Update" data-modul="Absensi Kehadiran" data-detail="Ubah status kehadiran kelas 10-RPL" data-status="success">
+                                    <td>2</td>
+                                    <td><small><strong>2025-11-13 13:45:10</strong></small></td>
+                                    <td><small>Budi Santoso</small></td>
+                                    <td><span class="badge bg-info">Update</span></td>
+                                    <td>Absensi Kehadiran</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-2">
+                                            <small>Ubah status kehadiran</small>
+                                        </a>
+                                        <div class="collapse" id="detail-2">
+                                            <small style="color: #6b7280;">Kelas: 10-RPL | Tanggal: 2025-11-13 | 5 guru diubah statusnya</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">✅ Sukses</span></td>
+                                </tr>
+                                
+                                <!-- Row 3 -->
+                                <tr data-id="3" data-waktu="2025-11-13 12:20:05" data-user="Admin User" data-aksi="Delete" data-modul="Master Kelas" data-detail="Hapus data kelas 10-MM" data-status="success">
+                                    <td>3</td>
+                                    <td><small><strong>2025-11-13 12:20:05</strong></small></td>
+                                    <td><small>Admin User</small></td>
+                                    <td><span class="badge bg-danger">Delete</span></td>
+                                    <td>Master Kelas</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-3">
+                                            <small>Hapus kelas</small>
+                                        </a>
+                                        <div class="collapse" id="detail-3">
+                                            <small style="color: #6b7280;">Kode: 10-MM | Nama: 10 MM | Jurusan: Multimedia</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">✅ Sukses</span></td>
+                                </tr>
+                                
+                                <!-- Row 4 -->
+                                <tr data-id="4" data-waktu="2025-11-13 11:15:30" data-user="Rina Wijaya" data-aksi="Login" data-modul="Authentikasi" data-detail="Login pengguna berhasil" data-status="success">
+                                    <td>4</td>
+                                    <td><small><strong>2025-11-13 11:15:30</strong></small></td>
+                                    <td><small>Rina Wijaya</small></td>
+                                    <td><span class="badge bg-warning">Login</span></td>
+                                    <td>Authentikasi</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-4">
+                                            <small>Login berhasil</small>
+                                        </a>
+                                        <div class="collapse" id="detail-4">
+                                            <small style="color: #6b7280;">User: Rina Wijaya | Role: Guru | IP: 192.168.1.105</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">✅ Sukses</span></td>
+                                </tr>
+                                
+                                <!-- Row 5 -->
+                                <tr data-id="5" data-waktu="2025-11-13 10:00:45" data-user="Admin User" data-aksi="Update" data-modul="Jadwal Mapel" data-detail="Ubah jadwal pembelajaran" data-status="success">
+                                    <td>5</td>
+                                    <td><small><strong>2025-11-13 10:00:45</strong></small></td>
+                                    <td><small>Admin User</small></td>
+                                    <td><span class="badge bg-info">Update</span></td>
+                                    <td>Jadwal Mapel</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-5">
+                                            <small>Ubah jadwal</small>
+                                        </a>
+                                        <div class="collapse" id="detail-5">
+                                            <small style="color: #6b7280;">Hari: Senin | Jam: 1 | Kelas: 10-RPL | Mapel: Matematika</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">✅ Sukses</span></td>
+                                </tr>
+                                
+                                <!-- Row 6 -->
+                                <tr data-id="6" data-waktu="2025-11-12 16:30:12" data-user="Sistem" data-aksi="Backup" data-modul="Sistem" data-detail="Backup database harian" data-status="success">
+                                    <td>6</td>
+                                    <td><small><strong>2025-11-12 16:30:12</strong></small></td>
+                                    <td><small>Sistem</small></td>
+                                    <td><span class="badge bg-secondary">Backup</span></td>
+                                    <td>Sistem</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-6">
+                                            <small>Backup otomatis</small>
+                                        </a>
+                                        <div class="collapse" id="detail-6">
+                                            <small style="color: #6b7280;">File: backup_2025_11_12.sql | Size: 2.5 MB | Duration: 45 detik</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">✅ Sukses</span></td>
+                                </tr>
+                                
+                                <!-- Row 7 -->
+                                <tr data-id="7" data-waktu="2025-11-12 14:22:08" data-user="Admin User" data-aksi="Failed" data-modul="Master Guru" data-detail="Gagal menambah guru (duplikat NIP)" data-status="error">
+                                    <td>7</td>
+                                    <td><small><strong>2025-11-12 14:22:08</strong></small></td>
+                                    <td><small>Admin User</small></td>
+                                    <td><span class="badge bg-danger">Failed</span></td>
+                                    <td>Master Guru</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-7">
+                                            <small>Error validation</small>
+                                        </a>
+                                        <div class="collapse" id="detail-7">
+                                            <small style="color: #6b7280;">Error: NIP sudah terdaftar | NIP: 199005151234</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-danger">❌ Gagal</span></td>
+                                </tr>
+                                
+                                <!-- Row 8 -->
+                                <tr data-id="8" data-waktu="2025-11-12 09:15:33" data-user="Budi Santoso" data-aksi="Create" data-modul="Status Non-KBM" data-detail="Tambah status non-KBM" data-status="success">
+                                    <td>8</td>
+                                    <td><small><strong>2025-11-12 09:15:33</strong></small></td>
+                                    <td><small>Budi Santoso</small></td>
+                                    <td><span class="badge bg-success">Create</span></td>
+                                    <td>Status Non-KBM</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" data-bs-toggle="collapse" data-bs-target="#detail-8">
+                                            <small>Tambah status</small>
+                                        </a>
+                                        <div class="collapse" id="detail-8">
+                                            <small style="color: #6b7280;">Kelas: 10-RPL | Alasan: Upacara Bendera | Jam: 1-2</small>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge bg-success">✅ Sukses</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Pagination -->
+                <nav class="mt-4" aria-label="Page navigation">
+                    <ul class="pagination justify-content-end">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#"><i class="bi bi-chevron-left"></i> Sebelumnya</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">Berikutnya <i class="bi bi-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+            
+            <!-- FOOTER -->
+            <footer style="background: white; border-top: 1px solid #e5e7eb; padding: 20px 30px; margin-top: 30px; text-align: center; color: #6b7280; font-size: 13px;">
+                <p class="mb-0">© 2025 Sistem Absensi Guru | v1.0 | Powered by Bootstrap 5</p>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/helpers.js"></script>
+    
+    <script>
+        // Initialize
+        setActiveMenu('a[href="log-aktivitas.html"]');
+        
+        function refreshTable() {
+            const dari = document.getElementById('tanggal-dari').value;
+            const sampai = document.getElementById('tanggal-sampai').value;
+            const user = document.getElementById('user-filter').value;
+            
+            console.log(`Filtering logs: dari=${dari}, sampai=${sampai}, user=${user}`);
+            showToast('✅ Filter diterapkan', 'success');
+        }
+        
+        function printLog() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Data Guru - Sistem Absensi Guru</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h5><i class="bi bi-diagram-3"></i> Absensi Guru</h5>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="dashboard-superadmin.html">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                </li>
+                
+                <li class="open">
+                    <a href="#" onclick="event.preventDefault();">
+                        <i class="bi bi-database-fill me-2"></i> Master Data
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </a>
+                    <ul class="sidebar-submenu">
+                        <li><a href="master-guru.html" class="active"><i class="bi bi-people me-2"></i> Data Guru</a></li>
+                        <li><a href="master-kelas.html"><i class="bi bi-building me-2"></i> Data Kelas</a></li>
+                        <li><a href="master-mapel.html"><i class="bi bi-book me-2"></i> Data Mapel</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="jadwal-mapel.html">
+                        <i class="bi bi-calendar2-week me-2"></i> Jadwal Mapel
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="bi bi-gear-fill me-2"></i> Pengaturan
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="navbar-top">
+                <div class="navbar-brand-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+                
+                <div class="navbar-right">
+                    <div style="text-align: right; font-size: 14px; color: #6b7280;">
+                        <div id="current-time" style="font-weight: 600; color: #111827;">--:--:--</div>
+                    </div>
+                    
+                    <div class="navbar-user" data-bs-toggle="dropdown">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 18px;">
+                            A
+                        </div>
+                        <div class="navbar-user-info">
+                            <p class="user-name">Admin User</p>
+                            <p class="user-role">Superadmin</p>
+                        </div>
+                    </div>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <h1><i class="bi bi-people"></i> Master Data Guru</h1>
+                        <p style="margin-top: 5px; color: #6b7280;">Kelola data guru sekolah</p>
+                    </div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalGuru">
+                        <i class="bi bi-plus-lg me-2"></i> Tambah Guru
+                    </button>
+                </div>
+            </div>
+            
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+                <!-- Search & Filter -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-search"></i> Cari Guru</label>
+                                <input type="text" class="form-control" id="search-input" placeholder="Cari berdasarkan nama atau NIP..." onkeyup="filterTable('search-input', 'guru-table')">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="bi bi-funnel"></i> Filter Status</label>
+                                <select class="form-select" id="status-filter">
+                                    <option value="">Semua Status</option>
+                                    <option value="aktif" selected>Aktif</option>
+                                    <option value="tidak-aktif">Tidak Aktif</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alert -->
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Total Guru:</strong> 6 guru terdaftar | <strong>Aktif:</strong> 5 | <strong>Tidak Aktif:</strong> 1
+                </div>
+                
+                <!-- Table -->
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table mb-0" id="guru-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">No</th>
+                                    <th>NIP</th>
+                                    <th>Nama Guru</th>
+                                    <th>Mapel</th>
+                                    <th>Email</th>
+                                    <th>No Kontak</th>
+                                    <th style="width: 100px;">Status</th>
+                                    <th style="width: 120px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Row 1 -->
+                                <tr data-id="1" data-nama="Rina Wijaya" data-nip="198501151234" data-mapel="Matematika" data-email="rina@sekolah.sch.id" data-kontak="08123456789" data-username="rina" data-status="aktif">
+                                    <td>1</td>
+                                    <td><small><strong>198501151234</strong></small></td>
+                                    <td><strong>Rina Wijaya</strong></td>
+                                    <td><span class="badge bg-light text-dark">Matematika</span></td>
+                                    <td><small>rina@sekolah.sch.id</small></td>
+                                    <td><small>08123456789</small></td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalGuru" onclick="editGuru(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteGuru(1)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 2 -->
+                                <tr data-id="2" data-nama="Budi Santoso" data-nip="198003201234" data-mapel="Bahasa Indonesia" data-email="budi@sekolah.sch.id" data-kontak="08198765432" data-username="budi" data-status="aktif">
+                                    <td>2</td>
+                                    <td><small><strong>198003201234</strong></small></td>
+                                    <td><strong>Budi Santoso</strong></td>
+                                    <td><span class="badge bg-light text-dark">Bahasa Indonesia</span></td>
+                                    <td><small>budi@sekolah.sch.id</small></td>
+                                    <td><small>08198765432</small></td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalGuru" onclick="editGuru(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteGuru(2)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 3 -->
+                                <tr data-id="3" data-nama="Ani Wijaya" data-nip="199005151234" data-mapel="Basis Data" data-email="ani@sekolah.sch.id" data-kontak="08234567890" data-username="ani" data-status="aktif">
+                                    <td>3</td>
+                                    <td><small><strong>199005151234</strong></small></td>
+                                    <td><strong>Ani Wijaya</strong></td>
+                                    <td><span class="badge bg-light text-dark">Basis Data</span></td>
+                                    <td><small>ani@sekolah.sch.id</small></td>
+                                    <td><small>08234567890</small></td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalGuru" onclick="editGuru(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteGuru(3)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 4 -->
+                                <tr data-id="4" data-nama="Dwi Lestari" data-nip="198707101234" data-mapel="Jaringan Komputer" data-email="dwi@sekolah.sch.id" data-kontak="08345678901" data-username="dwi" data-status="aktif">
+                                    <td>4</td>
+                                    <td><small><strong>198707101234</strong></small></td>
+                                    <td><strong>Dwi Lestari</strong></td>
+                                    <td><span class="badge bg-light text-dark">Jaringan Komputer</span></td>
+                                    <td><small>dwi@sekolah.sch.id</small></td>
+                                    <td><small>08345678901</small></td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalGuru" onclick="editGuru(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteGuru(4)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 5 -->
+                                <tr data-id="5" data-nama="Eka Putri" data-nip="199206051234" data-mapel="Sistem Operasi" data-email="eka@sekolah.sch.id" data-kontak="08456789012" data-username="eka" data-status="aktif">
+                                    <td>5</td>
+                                    <td><small><strong>199206051234</strong></small></td>
+                                    <td><strong>Eka Putri</strong></td>
+                                    <td><span class="badge bg-light text-dark">Sistem Operasi</span></td>
+                                    <td><small>eka@sekolah.sch.id</small></td>
+                                    <td><small>08456789012</small></td>
+                                    <td><span class="badge bg-success">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalGuru" onclick="editGuru(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteGuru(5)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 6 -->
+                                <tr data-id="6" data-nama="Farah Azizah" data-nip="199108151234" data-mapel="Pemrograman Web" data-email="farah@sekolah.sch.id" data-kontak="08567890123" data-username="farah" data-status="tidak-aktif">
+                                    <td>6</td>
+                                    <td><small><strong>199108151234</strong></small></td>
+                                    <td><strong>Farah Azizah</strong></td>
+                                    <td><span class="badge bg-light text-dark">Pemrograman Web</span></td>
+                                    <td><small>farah@sekolah.sch.id</small></td>
+                                    <td><small>08567890123</small></td>
+                                    <td><span class="badge bg-secondary">Tidak Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalGuru" onclick="editGuru(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteGuru(6)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FOOTER -->
+            <footer style="background: white; border-top: 1px solid #e5e7eb; padding: 20px 30px; margin-top: 30px; text-align: center; color: #6b7280; font-size: 13px;">
+                <p class="mb-0">© 2025 Sistem Absensi Guru | v1.0 | Powered by Bootstrap 5</p>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- MODAL TAMBAH/EDIT GURU -->
+    <div class="modal fade" id="modalGuru" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none;">
+                    <h5 class="modal-title" id="modalTitle"><i class="bi bi-plus-lg me-2"></i> Tambah Guru Baru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                
+                <form id="formGuru" onsubmit="saveGuru(event)">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">NIP <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="inputNIP" placeholder="198501151234" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nama Guru <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="inputNama" placeholder="Nama lengkap guru" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Mapel <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputMapel" required>
+                                <option value="">-- Pilih Mapel --</option>
+                                <option value="Matematika">Matematika</option>
+                                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                                <option value="Basis Data">Basis Data</option>
+                                <option value="Jaringan Komputer">Jaringan Komputer</option>
+                                <option value="Sistem Operasi">Sistem Operasi</option>
+                                <option value="Pemrograman Web">Pemrograman Web</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="inputEmail" placeholder="guru@sekolah.sch.id" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">No Kontak <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="inputKontak" placeholder="08123456789" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Username <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="inputUsername" placeholder="username" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Password <span class="text-danger">*</span></label>
+                            <input type="password" class="form-control" id="inputPassword" placeholder="Minimal 6 karakter" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputStatus" required>
+                                <option value="aktif">Aktif</option>
+                                <option value="tidak-aktif">Tidak Aktif</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i> Simpan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/helpers.js"></script>
+    
+    <script>
+        // Set active menu
+        setActiveMenu('a[href="master-guru.html"]');
+        
+        let editingId = null;
+        
+        // Edit Guru Function
+        function editGuru(btn) {
+            const row = btn.closest('tr');
+            editingId = row.getAttribute('data-id');
+            
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i> Edit Data Guru';
+            document.getElementById('inputNIP').value = row.getAttribute('data-nip');
+            document.getElementById('inputNama').value = row.getAttribute('data-nama');
+            document.getElementById('inputMapel').value = row.getAttribute('data-mapel');
+            document.getElementById('inputEmail').value = row.getAttribute('data-email');
+            document.getElementById('inputKontak').value = row.getAttribute('data-kontak');
+            document.getElementById('inputUsername').value = row.getAttribute('data-username');
+            document.getElementById('inputPassword').value = '';
+            document.getElementById('inputPassword').placeholder = 'Kosongkan jika tidak ingin mengubah password';
+            document.getElementById('inputPassword').removeAttribute('required');
+            document.getElementById('inputStatus').value = row.getAttribute('data-status');
+        }
+        
+        // Reset form when modal is hidden
+        document.getElementById('modalGuru').addEventListener('hide.bs.modal', function() {
+            document.getElementById('formGuru').reset();
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-plus-lg me-2"></i> Tambah Guru Baru';
+            document.getElementById('inputPassword').setAttribute('required', '');
+            document.getElementById('inputPassword').placeholder = 'Minimal 6 karakter';
+            editingId = null;
+        });
+        
+        // Save Guru
+        function saveGuru(e) {
+            e.preventDefault();
+            
+            const nip = document.getElementById('inputNIP').value;
+            const nama = document.getElementById('inputNama').value;
+            const mapel = document.getElementById('inputMapel').value;
+            const email = document.getElementById('inputEmail').value;
+            const kontak = document.getElementById('inputKontak').value;
+            const username = document.getElementById('inputUsername').value;
+            const password = document.getElementById('inputPassword').value;
+            const status = document.getElementById('inputStatus').value;
+            
+            if (editingId) {
+                // Update existing
+                const row = document.querySelector(`tr[data-id="${editingId}"]`);
+                row.setAttribute('data-nip', nip);
+                row.setAttribute('data-nama', nama);
+                row.setAttribute('data-mapel', mapel);
+                row.setAttribute('data-email', email);
+                row.setAttribute('data-kontak', kontak);
+                row.setAttribute('data-username', username);
+                row.setAttribute('data-status', status);
+                
+                row.querySelector('td:nth-child(2) small').textContent = nip;
+                row.querySelector('td:nth-child(3) strong').textContent = nama;
+                row.querySelector('td:nth-child(4) .badge').textContent = mapel;
+                row.querySelector('td:nth-child(5) small').textContent = email;
+                row.querySelector('td:nth-child(6) small').textContent = kontak;
+                row.querySelector('td:nth-child(7) .badge').textContent = status === 'aktif' ? 'Aktif' : 'Tidak Aktif';
+                row.querySelector('td:nth-child(7) .badge').className = status === 'aktif' ? 'badge bg-success' : 'badge bg-secondary';
+                
+                showToast('✅ Data guru berhasil diperbarui!', 'success');
+            } else {
+                // Add new
+                const newId = Math.max(...Array.from(document.querySelectorAll('#guru-table tr[data-id]')).map(r => parseInt(r.getAttribute('data-id')))) + 1;
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', newId);
+                newRow.setAttribute('data-nip', nip);
+                newRow.setAttribute('data-nama', nama);
+                newRow.setAttribute('data-mapel', mapel);
+                newRow.setAttribute('data-email', email);
+                newRow.setAttribute('data-kontak', kontak);
+                newRow.setAttribute('data-username', username);
+                newRow.setAttribute('data-status', status);
+                
+                newRow.innerHTML = `
+                    <td>${newId}</td>
+                    <td><small><strong>${nip}</strong></small></td>
+                    <td><strong>${nama}</strong></td>
+                    <td><span class="badge bg-light text-dark">${mapel}</span></td>
+                    <td><small>${email}</small></td>
+                    <td><small>${kontak}</small></td>
+                    <td><span class="badge ${status === 'aktif' ? 'bg-success' : 'bg-secondary'}">${status === 'aktif' ? 'Aktif' : 'Tidak Aktif'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalGuru" onclick="editGuru(this)">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteGuru(${newId})">
+                            <i class="bi bi-trash"></i> Hapus
+                        </button>
+                    </td>
+                `;
+                
+                document.querySelector('#guru-table tbody').appendChild(newRow);
+                showToast('✅ Guru baru berhasil ditambahkan!', 'success');
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('modalGuru')).hide();
+        }
+        
+        // Delete Guru
+        function deleteGuru(id) {
+            if (confirmDelete('Apakah Anda yakin ingin menghapus guru ini?')) {
+                document.querySelector(`tr[data-id="${id}"]`).remove();
+                showToast('✅ Guru berhasil dihapus!', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

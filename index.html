@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Absensi Guru</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .login-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 15px 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .login-header p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin: 0;
+        }
+        
+        .login-body {
+            padding: 40px 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #111827;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 18px;
+            z-index: 10;
+        }
+        
+        .form-control {
+            padding: 12px 15px 12px 45px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            z-index: 10;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        
+        .password-toggle:hover {
+            color: #667eea;
+        }
+        
+        .form-check {
+            margin-bottom: 20px;
+        }
+        
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 4px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+        
+        .form-check-label {
+            font-size: 14px;
+            cursor: pointer;
+            color: #374151;
+            margin-left: 8px;
+        }
+        
+        .btn-login {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-login:active {
+            transform: translateY(0);
+        }
+        
+        .login-footer {
+            background: #f9fafb;
+            padding: 25px 30px;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        
+        .demo-info {
+            background: #f0f9ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            font-size: 13px;
+            color: #0c4a6e;
+            line-height: 1.6;
+        }
+        
+        .demo-info strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: none;
+            padding: 12px 15px;
+            font-size: 14px;
+        }
+        
+        .alert-danger {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        
+        .form-control.is-invalid {
+            border-color: #ef4444;
+        }
+        
+        .invalid-feedback {
+            display: block;
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div style="font-size: 40px;">📋</div>
+                <h1>Absensi Guru</h1>
+                <p>Sistem Manajemen Kehadiran dan Mengajar Guru</p>
+            </div>
+            
+            <!-- Body -->
+            <div class="login-body">
+                <!-- Alert (hidden by default) -->
+                <div id="alertContainer"></div>
+                
+                <!-- Demo Account Info -->
+                <div class="demo-info">
+                    <strong>👤 Akun Demo:</strong>
+                    <small>
+                        Admin: <code style="background: white; padding: 2px 6px; border-radius: 4px;">admin/password</code><br>
+                        Guru Piket: <code style="background: white; padding: 2px 6px; border-radius: 4px;">budi/password</code>
+                    </small>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="loginForm">
+                    <!-- Username -->
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <div class="input-group">
+                            <i class="bi bi-person input-icon"></i>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="username" 
+                                name="username"
+                                placeholder="Masukkan username"
+                                required
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group" style="position: relative;">
+                            <i class="bi bi-lock input-icon"></i>
+                            <input 
+                                type="password" 
+                                class="form-control" 
+                                id="password" 
+                                name="password"
+                                placeholder="Masukkan password"
+                                required
+                            >
+                            <button 
+                                type="button" 
+                                class="password-toggle"
+                                onclick="togglePasswordVisibility()"
+                            >
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Remember Me -->
+                    <div class="form-check">
+                        <input 
+                            type="checkbox" 
+                            class="form-check-input" 
+                            id="rememberMe"
+                            name="rememberMe"
+                        >
+                        <label class="form-check-label" for="rememberMe">
+                            Ingat saya
+                        </label>
+                    </div>
+                    
+                    <!-- Login Button -->
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Masuk
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Footer -->
+            <div class="login-footer">
+                <small>
+                    ℹ️ Hubungi administrator jika lupa password<br>
+                    © 2025 Sistem Absensi Guru v1.0
+                </small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Login Script -->
+    <script>
+        // Toggle password visibility
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleBtn = document.querySelector('.password-toggle i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.classList.remove('bi-eye');
+                toggleBtn.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.classList.remove('bi-eye-slash');
+                toggleBtn.classList.add('bi-eye');
+            }
+        }
+        
+        // Show alert
+        function showAlert(message, type = 'danger') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        }
+        
+        // Validate form
+        function validateLoginForm() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (!username) {
+                showAlert('⚠️ Username harus diisi!');
+                return false;
+            }
+            
+            if (!password) {
+                showAlert('⚠️ Password harus diisi!');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // Demo credentials
+        const demoAccounts = {
+            'admin': { password: 'password', role: 'superadmin', name: 'Admin User' },
+            'budi': { password: 'password', role: 'guru_piket', name: 'Budi Santoso' }
+        };
+        
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            if (!validateLoginForm()) return;
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const loginBtn = document.getElementById('loginBtn');
+            
+            // Show loading state
+            loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sedang login...';
+            loginBtn.disabled = true;
+            
+            // Simulate API call
+            setTimeout(() => {
+                // Check demo credentials
+                if (demoAccounts[username] && demoAccounts[username].password === password) {
+                    const account = demoAccounts[username];
+                    
+                    // Store session data (in real app, this would be done server-side)
+                    localStorage.setItem('user', JSON.stringify({
+                        username: username,
+                        role: account.role,
+                        name: account.name
+                    }));
+                    
+                    showAlert('✅ Login berhasil! Mengalihkan...', 'success');
+                    
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        if (account.role === 'superadmin') {
+                            window.location.href = 'dashboard-superadmin.html';
+                        } else {
+                            window.location.href = 'dashboard-piket.html';
+                        }
+                    }, 1500);
+                } else {
+                    showAlert('❌ Username atau password salah!');
+                    loginBtn.innerHTML = '<i class="bi bi-box-arrow-in-right me-2"></i>Masuk';
+                    loginBtn.disabled = false;
+                }
+            }, 1000);
+        });
+        
+        // Clear alerts when typing
+        document.getElementById('username').addEventListener('input', () => {
+            document.getElementById('alertContainer').innerHTML = '';
+        });
+        document.getElementById('password').addEventListener('input', () => {
+            document.getElementById('alertContainer').innerHTML = '';
+        });
+    </script>
+</body>
+</html>

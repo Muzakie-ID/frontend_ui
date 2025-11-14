@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal Mapel - Sistem Absensi Guru</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h5><i class="bi bi-diagram-3"></i> Absensi Guru</h5>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="dashboard-superadmin.html">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="#" onclick="event.preventDefault();">
+                        <i class="bi bi-database-fill me-2"></i> Master Data
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </a>
+                    <ul class="sidebar-submenu">
+                        <li><a href="master-guru.html"><i class="bi bi-people me-2"></i> Data Guru</a></li>
+                        <li><a href="master-kelas.html"><i class="bi bi-building me-2"></i> Data Kelas</a></li>
+                        <li><a href="master-mapel.html"><i class="bi bi-book me-2"></i> Data Mapel</a></li>
+                    </ul>
+                </li>
+                
+                <li class="open">
+                    <a href="jadwal-mapel.html" class="active">
+                        <i class="bi bi-calendar2-week me-2"></i> Jadwal Mapel
+                    </a>
+                </li>
+                
+                <li>
+                    <a href="#">
+                        <i class="bi bi-gear-fill me-2"></i> Pengaturan
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="navbar-top">
+                <div class="navbar-brand-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+                
+                <div class="navbar-right">
+                    <div style="text-align: right; font-size: 14px; color: #6b7280;">
+                        <div id="current-time" style="font-weight: 600; color: #111827;">--:--:--</div>
+                    </div>
+                    
+                    <div class="navbar-user" data-bs-toggle="dropdown">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 18px;">
+                            A
+                        </div>
+                        <div class="navbar-user-info">
+                            <p class="user-name">Admin User</p>
+                            <p class="user-role">Superadmin</p>
+                        </div>
+                    </div>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <div>
+                        <h1><i class="bi bi-calendar2-week"></i> Jadwal Mapel</h1>
+                        <p style="margin-top: 5px; color: #6b7280;">Kelola jadwal pembelajaran sekolah</p>
+                    </div>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalJadwal">
+                        <i class="bi bi-plus-lg me-2"></i> Tambah Jadwal
+                    </button>
+                </div>
+            </div>
+            
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+                <!-- Filter -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label"><i class="bi bi-calendar-event"></i> Hari</label>
+                                <select class="form-select" id="hari-filter">
+                                    <option value="">Semua Hari</option>
+                                    <option value="senin" selected>Senin</option>
+                                    <option value="selasa">Selasa</option>
+                                    <option value="rabu">Rabu</option>
+                                    <option value="kamis">Kamis</option>
+                                    <option value="jumat">Jumat</option>
+                                    <option value="sabtu">Sabtu</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label"><i class="bi bi-building"></i> Kelas</label>
+                                <select class="form-select" id="kelas-filter">
+                                    <option value="">Semua Kelas</option>
+                                    <option value="10-RPL" selected>10 RPL</option>
+                                    <option value="10-TKJ">10 TKJ</option>
+                                    <option value="11-RPL">11 RPL</option>
+                                    <option value="12-RPL">12 RPL</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label"><i class="bi bi-person"></i> Guru</label>
+                                <select class="form-select" id="guru-filter">
+                                    <option value="">Semua Guru</option>
+                                    <option value="rina">Rina Wijaya</option>
+                                    <option value="budi">Budi Santoso</option>
+                                    <option value="ani">Ani Wijaya</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary me-2" onclick="refreshTable()">
+                                    <i class="bi bi-arrow-clockwise me-2"></i> Refresh
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="printTable()">
+                                    <i class="bi bi-printer me-2"></i> Cetak
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alert -->
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Total Jadwal:</strong> 28 jadwal | <strong>Senin:</strong> 4 | Durasi jam: 45 menit per jam pelajaran
+                </div>
+                
+                <!-- Table -->
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="table mb-0" id="jadwal-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">No</th>
+                                    <th>Hari</th>
+                                    <th style="width: 80px;">Jam Ke</th>
+                                    <th style="width: 100px;">Waktu</th>
+                                    <th>Kelas</th>
+                                    <th>Mapel</th>
+                                    <th>Guru</th>
+                                    <th style="width: 80px;">Ruang</th>
+                                    <th style="width: 120px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Row 1 -->
+                                <tr data-id="1" data-hari="senin" data-jam="1" data-waktu="07:00-07:45" data-kelas="10-RPL" data-mapel="Matematika" data-guru="Rina Wijaya" data-ruang="Lab-1">
+                                    <td>1</td>
+                                    <td><span class="badge bg-light text-dark">Senin</span></td>
+                                    <td>1</td>
+                                    <td><small>07:00-07:45</small></td>
+                                    <td><strong>10 RPL</strong></td>
+                                    <td>Matematika</td>
+                                    <td>Rina Wijaya</td>
+                                    <td>Lab-1</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(1)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 2 -->
+                                <tr data-id="2" data-hari="senin" data-jam="2" data-waktu="07:45-08:30" data-kelas="10-RPL" data-mapel="Basis Data" data-guru="Ani Wijaya" data-ruang="Lab-2">
+                                    <td>2</td>
+                                    <td><span class="badge bg-light text-dark">Senin</span></td>
+                                    <td>2</td>
+                                    <td><small>07:45-08:30</small></td>
+                                    <td><strong>10 RPL</strong></td>
+                                    <td>Basis Data</td>
+                                    <td>Ani Wijaya</td>
+                                    <td>Lab-2</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(2)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 3 -->
+                                <tr data-id="3" data-hari="senin" data-jam="3" data-waktu="08:30-09:15" data-kelas="10-RPL" data-mapel="Bahasa Indonesia" data-guru="Budi Santoso" data-ruang="Kelas-A">
+                                    <td>3</td>
+                                    <td><span class="badge bg-light text-dark">Senin</span></td>
+                                    <td>3</td>
+                                    <td><small>08:30-09:15</small></td>
+                                    <td><strong>10 RPL</strong></td>
+                                    <td>Bahasa Indonesia</td>
+                                    <td>Budi Santoso</td>
+                                    <td>Kelas-A</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(3)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 4 -->
+                                <tr data-id="4" data-hari="senin" data-jam="6" data-waktu="11:15-12:00" data-kelas="11-RPL" data-mapel="Pemrograman Web" data-guru="Rina Wijaya" data-ruang="Lab-3">
+                                    <td>4</td>
+                                    <td><span class="badge bg-light text-dark">Senin</span></td>
+                                    <td>6</td>
+                                    <td><small>11:15-12:00</small></td>
+                                    <td><strong>11 RPL</strong></td>
+                                    <td>Pemrograman Web</td>
+                                    <td>Rina Wijaya</td>
+                                    <td>Lab-3</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(4)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 5 -->
+                                <tr data-id="5" data-hari="selasa" data-jam="1" data-waktu="07:00-07:45" data-kelas="10-TKJ" data-mapel="Jaringan Komputer" data-guru="Dwi Lestari" data-ruang="Lab-4">
+                                    <td>5</td>
+                                    <td><span class="badge bg-light text-dark">Selasa</span></td>
+                                    <td>1</td>
+                                    <td><small>07:00-07:45</small></td>
+                                    <td><strong>10 TKJ</strong></td>
+                                    <td>Jaringan Komputer</td>
+                                    <td>Dwi Lestari</td>
+                                    <td>Lab-4</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(5)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 6 -->
+                                <tr data-id="6" data-hari="selasa" data-jam="2" data-waktu="07:45-08:30" data-kelas="10-TKJ" data-mapel="Sistem Operasi" data-guru="Eka Putri" data-ruang="Lab-5">
+                                    <td>6</td>
+                                    <td><span class="badge bg-light text-dark">Selasa</span></td>
+                                    <td>2</td>
+                                    <td><small>07:45-08:30</small></td>
+                                    <td><strong>10 TKJ</strong></td>
+                                    <td>Sistem Operasi</td>
+                                    <td>Eka Putri</td>
+                                    <td>Lab-5</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(6)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 7 -->
+                                <tr data-id="7" data-hari="rabu" data-jam="1" data-waktu="07:00-07:45" data-kelas="12-RPL" data-mapel="Magang/Praktik" data-guru="Budi Santoso" data-ruang="Lab-1">
+                                    <td>7</td>
+                                    <td><span class="badge bg-light text-dark">Rabu</span></td>
+                                    <td>1</td>
+                                    <td><small>07:00-07:45</small></td>
+                                    <td><strong>12 RPL</strong></td>
+                                    <td>Magang/Praktik</td>
+                                    <td>Budi Santoso</td>
+                                    <td>Lab-1</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(7)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 8 -->
+                                <tr data-id="8" data-hari="rabu" data-jam="6" data-waktu="11:15-12:00" data-kelas="11-TKJ" data-mapel="Pemrograman Pascal" data-guru="Ani Wijaya" data-ruang="Lab-2">
+                                    <td>8</td>
+                                    <td><span class="badge bg-light text-dark">Rabu</span></td>
+                                    <td>6</td>
+                                    <td><small>11:15-12:00</small></td>
+                                    <td><strong>11 TKJ</strong></td>
+                                    <td>Pemrograman Pascal</td>
+                                    <td>Ani Wijaya</td>
+                                    <td>Lab-2</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(8)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- FOOTER -->
+            <footer style="background: white; border-top: 1px solid #e5e7eb; padding: 20px 30px; margin-top: 30px; text-align: center; color: #6b7280; font-size: 13px;">
+                <p class="mb-0">© 2025 Sistem Absensi Guru | v1.0 | Powered by Bootstrap 5</p>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- MODAL TAMBAH/EDIT JADWAL -->
+    <div class="modal fade" id="modalJadwal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none;">
+                    <h5 class="modal-title" id="modalTitle"><i class="bi bi-plus-lg me-2"></i> Tambah Jadwal Baru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                
+                <form id="formJadwal" onsubmit="saveJadwal(event)">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Hari <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputHari" required>
+                                <option value="">-- Pilih Hari --</option>
+                                <option value="senin">Senin</option>
+                                <option value="selasa">Selasa</option>
+                                <option value="rabu">Rabu</option>
+                                <option value="kamis">Kamis</option>
+                                <option value="jumat">Jumat</option>
+                                <option value="sabtu">Sabtu</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Jam Ke <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputJam" required>
+                                <option value="">-- Pilih Jam --</option>
+                                <option value="1">1 (07:00 - 07:45)</option>
+                                <option value="2">2 (07:45 - 08:30)</option>
+                                <option value="3">3 (08:30 - 09:15)</option>
+                                <option value="4">4 (09:30 - 10:15)</option>
+                                <option value="5">5 (10:15 - 11:00)</option>
+                                <option value="6">6 (11:15 - 12:00)</option>
+                                <option value="7">7 (12:00 - 12:45)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Kelas <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputKelas" required>
+                                <option value="">-- Pilih Kelas --</option>
+                                <option value="10-RPL">10 RPL</option>
+                                <option value="10-TKJ">10 TKJ</option>
+                                <option value="11-RPL">11 RPL</option>
+                                <option value="12-RPL">12 RPL</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Mapel <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputMapel" required>
+                                <option value="">-- Pilih Mapel --</option>
+                                <option value="Matematika">Matematika</option>
+                                <option value="Basis Data">Basis Data</option>
+                                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                                <option value="Jaringan Komputer">Jaringan Komputer</option>
+                                <option value="Sistem Operasi">Sistem Operasi</option>
+                                <option value="Pemrograman Web">Pemrograman Web</option>
+                                <option value="Pemrograman Pascal">Pemrograman Pascal</option>
+                                <option value="Magang/Praktik">Magang/Praktik</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Guru <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputGuru" required>
+                                <option value="">-- Pilih Guru --</option>
+                                <option value="Rina Wijaya">Rina Wijaya</option>
+                                <option value="Budi Santoso">Budi Santoso</option>
+                                <option value="Ani Wijaya">Ani Wijaya</option>
+                                <option value="Dwi Lestari">Dwi Lestari</option>
+                                <option value="Eka Putri">Eka Putri</option>
+                                <option value="Farah Azizah">Farah Azizah</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Ruang <span class="text-danger">*</span></label>
+                            <select class="form-select" id="inputRuang" required>
+                                <option value="">-- Pilih Ruang --</option>
+                                <option value="Lab-1">Lab-1</option>
+                                <option value="Lab-2">Lab-2</option>
+                                <option value="Lab-3">Lab-3</option>
+                                <option value="Lab-4">Lab-4</option>
+                                <option value="Lab-5">Lab-5</option>
+                                <option value="Kelas-A">Kelas-A</option>
+                                <option value="Kelas-B">Kelas-B</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-2"></i> Simpan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/helpers.js"></script>
+    
+    <script>
+        // Set active menu
+        setActiveMenu('a[href="jadwal-mapel.html"]');
+        
+        let editingId = null;
+        
+        // Map jam ke to time
+        const jamMap = {
+            '1': '07:00-07:45',
+            '2': '07:45-08:30',
+            '3': '08:30-09:15',
+            '4': '09:30-10:15',
+            '5': '10:15-11:00',
+            '6': '11:15-12:00',
+            '7': '12:00-12:45'
+        };
+        
+        // Edit Jadwal Function
+        function editJadwal(btn) {
+            const row = btn.closest('tr');
+            editingId = row.getAttribute('data-id');
+            
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-pencil me-2"></i> Edit Jadwal';
+            document.getElementById('inputHari').value = row.getAttribute('data-hari');
+            document.getElementById('inputJam').value = row.getAttribute('data-jam');
+            document.getElementById('inputKelas').value = row.getAttribute('data-kelas');
+            document.getElementById('inputMapel').value = row.getAttribute('data-mapel');
+            document.getElementById('inputGuru').value = row.getAttribute('data-guru');
+            document.getElementById('inputRuang').value = row.getAttribute('data-ruang');
+        }
+        
+        // Reset form when modal is hidden
+        document.getElementById('modalJadwal').addEventListener('hide.bs.modal', function() {
+            document.getElementById('formJadwal').reset();
+            document.getElementById('modalTitle').innerHTML = '<i class="bi bi-plus-lg me-2"></i> Tambah Jadwal Baru';
+            editingId = null;
+        });
+        
+        // Save Jadwal
+        function saveJadwal(e) {
+            e.preventDefault();
+            
+            const hari = document.getElementById('inputHari').value;
+            const jam = document.getElementById('inputJam').value;
+            const kelas = document.getElementById('inputKelas').value;
+            const mapel = document.getElementById('inputMapel').value;
+            const guru = document.getElementById('inputGuru').value;
+            const ruang = document.getElementById('inputRuang').value;
+            const waktu = jamMap[jam];
+            
+            if (editingId) {
+                // Update existing
+                const row = document.querySelector(`tr[data-id="${editingId}"]`);
+                row.setAttribute('data-hari', hari);
+                row.setAttribute('data-jam', jam);
+                row.setAttribute('data-kelas', kelas);
+                row.setAttribute('data-mapel', mapel);
+                row.setAttribute('data-guru', guru);
+                row.setAttribute('data-ruang', ruang);
+                row.setAttribute('data-waktu', waktu);
+                
+                row.querySelector('td:nth-child(2) .badge').textContent = hari.charAt(0).toUpperCase() + hari.slice(1);
+                row.querySelector('td:nth-child(3)').textContent = jam;
+                row.querySelector('td:nth-child(4) small').textContent = waktu;
+                row.querySelector('td:nth-child(5) strong').textContent = kelas;
+                row.querySelector('td:nth-child(6)').textContent = mapel;
+                row.querySelector('td:nth-child(7)').textContent = guru;
+                row.querySelector('td:nth-child(8)').textContent = ruang;
+                
+                showToast('✅ Jadwal berhasil diperbarui!', 'success');
+            } else {
+                // Add new
+                const newId = Math.max(...Array.from(document.querySelectorAll('#jadwal-table tr[data-id]')).map(r => parseInt(r.getAttribute('data-id')))) + 1;
+                const newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', newId);
+                newRow.setAttribute('data-hari', hari);
+                newRow.setAttribute('data-jam', jam);
+                newRow.setAttribute('data-kelas', kelas);
+                newRow.setAttribute('data-mapel', mapel);
+                newRow.setAttribute('data-guru', guru);
+                newRow.setAttribute('data-ruang', ruang);
+                newRow.setAttribute('data-waktu', waktu);
+                
+                newRow.innerHTML = `
+                    <td>${newId}</td>
+                    <td><span class="badge bg-light text-dark">${hari.charAt(0).toUpperCase() + hari.slice(1)}</span></td>
+                    <td>${jam}</td>
+                    <td><small>${waktu}</small></td>
+                    <td><strong>${kelas}</strong></td>
+                    <td>${mapel}</td>
+                    <td>${guru}</td>
+                    <td>${ruang}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning me-1" data-bs-toggle="modal" data-bs-target="#modalJadwal" onclick="editJadwal(this)">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteJadwal(${newId})">
+                            <i class="bi bi-trash"></i> Hapus
+                        </button>
+                    </td>
+                `;
+                
+                document.querySelector('#jadwal-table tbody').appendChild(newRow);
+                showToast('✅ Jadwal baru berhasil ditambahkan!', 'success');
+            }
+            
+            bootstrap.Modal.getInstance(document.getElementById('modalJadwal')).hide();
+        }
+        
+        // Delete Jadwal
+        function deleteJadwal(id) {
+            if (confirmDelete('Apakah Anda yakin ingin menghapus jadwal ini?')) {
+                document.querySelector(`tr[data-id="${id}"]`).remove();
+                showToast('✅ Jadwal berhasil dihapus!', 'success');
+            }
+        }
+        
+        // Refresh table
+        function refreshTable() {
+            location.reload();
+        }
+        
+        // Print table
+        function printTable() {
+            window.print();
+        }
+    </script>
+</body>
+</html>

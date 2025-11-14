@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Status KBM Non-KBM - Sistem Absensi Guru</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h5><i class="bi bi-diagram-3"></i> Absensi Guru</h5>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="dashboard-piket.html">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                </li>
+                
+                <li class="open">
+                    <a href="#" onclick="event.preventDefault();">
+                        <i class="bi bi-check-circle me-2"></i> Absensi
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </a>
+                    <ul class="sidebar-submenu">
+                        <li><a href="absensi-kehadiran.html"><i class="bi bi-person-check me-2"></i> Kehadiran Guru</a></li>
+                        <li><a href="absensi-mengajar.html"><i class="bi bi-people me-2"></i> Absensi Mengajar</a></li>
+                    </ul>
+                </li>
+                
+                <li class="open">
+                    <a href="#" onclick="event.preventDefault();">
+                        <i class="bi bi-gear-fill me-2"></i> Pengaturan
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </a>
+                    <ul class="sidebar-submenu">
+                        <li><a href="status-kbm.html" class="active"><i class="bi bi-exclamation-circle me-2"></i> Status KBM</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="navbar-top">
+                <div class="navbar-brand-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+                
+                <div class="navbar-right">
+                    <div style="text-align: right; font-size: 14px; color: #6b7280;">
+                        <div id="current-time" style="font-weight: 600; color: #111827;">--:--:--</div>
+                    </div>
+                    
+                    <div class="navbar-user" data-bs-toggle="dropdown">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 18px;">
+                            B
+                        </div>
+                        <div class="navbar-user-info">
+                            <p class="user-name">Budi Santoso</p>
+                            <p class="user-role">Guru Piket</p>
+                        </div>
+                    </div>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <h1><i class="bi bi-exclamation-circle"></i> Status KBM Non-KBM</h1>
+                <p style="margin-top: 10px; color: #6b7280;">Kelola status kegiatan belajar mengajar (KBM) untuk kelas-kelas tertentu</p>
+            </div>
+            
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+                <!-- Form Pengaturan Status -->
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="card mb-4">
+                            <div class="card-header" style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 20px;">
+                                <h5 style="margin: 0;"><i class="bi bi-plus-circle me-2"></i> Tambah Status Non-KBM</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="formStatus" onsubmit="addStatus(event)">
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="bi bi-calendar-event"></i> Tanggal <span class="text-danger">*</span></label>
+                                        <input type="date" class="form-control" id="inputTanggal" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="bi bi-building"></i> Kelas <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="inputKelas" required>
+                                            <option value="">-- Pilih Kelas --</option>
+                                            <option value="10-RPL">10 RPL</option>
+                                            <option value="10-TKJ">10 TKJ</option>
+                                            <option value="10-MM">10 MM</option>
+                                            <option value="11-RPL">11 RPL</option>
+                                            <option value="11-TKJ">11 TKJ</option>
+                                            <option value="11-MM">11 MM</option>
+                                            <option value="12-RPL">12 RPL</option>
+                                            <option value="12-TKJ">12 TKJ</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Jam Mulai <span class="text-danger">*</span></label>
+                                                <select class="form-select" id="inputJamMulai" required>
+                                                    <option value="">-- Pilih Jam --</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                    <option value="3">3</option>
+                                                    <option value="4">4</option>
+                                                    <option value="5">5</option>
+                                                    <option value="6">6</option>
+                                                    <option value="7">7</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Jam Selesai <span class="text-danger">*</span></label>
+                                                <select class="form-select" id="inputJamSelesai" required>
+                                                    <option value="">-- Pilih Jam --</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                    <option value="3">3</option>
+                                                    <option value="4">4</option>
+                                                    <option value="5">5</option>
+                                                    <option value="6">6</option>
+                                                    <option value="7">7</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="bi bi-chat-left-text"></i> Alasan Non-KBM <span class="text-danger">*</span></label>
+                                        <select class="form-select" id="inputAlasan" required>
+                                            <option value="">-- Pilih Alasan --</option>
+                                            <option value="upacara">Upacara Bendera</option>
+                                            <option value="kegiatan">Kegiatan Khusus</option>
+                                            <option value="rapat">Rapat</option>
+                                            <option value="pelatihan">Pelatihan</option>
+                                            <option value="libur">Libur/Hari Khusus</option>
+                                            <option value="lainnya">Lainnya</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label"><i class="bi bi-file-text"></i> Keterangan</label>
+                                        <textarea class="form-control" id="inputKeterangan" rows="3" placeholder="Keterangan tambahan (opsional)"></textarea>
+                                    </div>
+                                    
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-check-lg me-2"></i> Simpan Status
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Info Box -->
+                    <div class="col-lg-6">
+                        <div class="card mb-4" style="border-left: 4px solid #f59e0b; background: #fffbeb;">
+                            <div class="card-body">
+                                <h6 style="color: #92400e; font-weight: 600; margin-bottom: 15px;">
+                                    <i class="bi bi-info-circle me-2"></i> Informasi Penting
+                                </h6>
+                                <ul style="color: #78350f; font-size: 14px; margin: 0; padding-left: 20px;">
+                                    <li style="margin-bottom: 10px;">Status Non-KBM akan mengubah jadwal pembelajaran untuk kelas tersebut</li>
+                                    <li style="margin-bottom: 10px;">Siswa pada kelas dan jam tertentu tidak akan masuk daftar hadir</li>
+                                    <li style="margin-bottom: 10px;">Guru yang seharusnya mengajar akan dicatat dalam catatan khusus</li>
+                                    <li style="margin-bottom: 10px;">Anda dapat menghapus status kapan saja sebelum akhir hari</li>
+                                    <li>Pastikan memilih jam yang benar untuk menghindari kesalahan data</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="card" style="border-left: 4px solid #10b981; background: #ecfdf5;">
+                            <div class="card-body">
+                                <h6 style="color: #065f46; font-weight: 600; margin-bottom: 15px;">
+                                    <i class="bi bi-check-circle me-2"></i> Statistik Hari Ini
+                                </h6>
+                                <div style="color: #065f46;">
+                                    <p style="margin: 0; font-size: 13px;">
+                                        <strong>Total Status Non-KBM:</strong> 3
+                                    </p>
+                                    <p style="margin: 10px 0 0 0; font-size: 13px;">
+                                        <strong>Kelas Terdampak:</strong> 2 kelas
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Table Daftar Status -->
+                <div class="card mt-4">
+                    <div class="card-header" style="background: #f9fafb; border-bottom: 2px solid #e5e7eb; padding: 15px 20px;">
+                        <h5 style="margin: 0;"><i class="bi bi-list-check me-2"></i> Daftar Status Non-KBM Hari Ini</h5>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table mb-0" id="status-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">No</th>
+                                    <th>Kelas</th>
+                                    <th>Tanggal</th>
+                                    <th style="width: 100px;">Jam</th>
+                                    <th>Alasan</th>
+                                    <th>Keterangan</th>
+                                    <th style="width: 100px;">Status</th>
+                                    <th style="width: 80px;">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Row 1 -->
+                                <tr data-id="1" data-tanggal="2025-11-13" data-kelas="10-RPL" data-jam="1-2" data-alasan="upacara" data-keterangan="Upacara Senin pagi di lapangan">
+                                    <td>1</td>
+                                    <td><strong>10 RPL</strong></td>
+                                    <td><small>2025-11-13</small></td>
+                                    <td><small>Jam 1-2</small></td>
+                                    <td><span class="badge bg-warning">Upacara Bendera</span></td>
+                                    <td><small>Upacara Senin pagi di lapangan</small></td>
+                                    <td><span class="badge bg-info">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteStatus(1)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 2 -->
+                                <tr data-id="2" data-tanggal="2025-11-13" data-kelas="11-RPL" data-jam="3-4" data-alasan="kegiatan" data-keterangan="Kegiatan ekstrakurikuler robotika">
+                                    <td>2</td>
+                                    <td><strong>11 RPL</strong></td>
+                                    <td><small>2025-11-13</small></td>
+                                    <td><small>Jam 3-4</small></td>
+                                    <td><span class="badge bg-success">Kegiatan Khusus</span></td>
+                                    <td><small>Kegiatan ekstrakurikuler robotika</small></td>
+                                    <td><span class="badge bg-info">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteStatus(2)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Row 3 -->
+                                <tr data-id="3" data-tanggal="2025-11-13" data-kelas="12-RPL" data-jam="6-7" data-alasan="libur" data-keterangan="Jam ke-6 dan ke-7 libur untuk persiapan ujian">
+                                    <td>3</td>
+                                    <td><strong>12 RPL</strong></td>
+                                    <td><small>2025-11-13</small></td>
+                                    <td><small>Jam 6-7</small></td>
+                                    <td><span class="badge bg-danger">Libur/Hari Khusus</span></td>
+                                    <td><small>Jam ke-6 dan ke-7 libur untuk persiapan ujian</small></td>
+                                    <td><span class="badge bg-info">Aktif</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-danger" onclick="deleteStatus(3)">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Empty State Message (hidden until empty) -->
+                <div id="empty-state" style="display: none; text-align: center; padding: 40px;">
+                    <div style="font-size: 48px; color: #d1d5db; margin-bottom: 15px;">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <h5 style="color: #6b7280; margin-bottom: 10px;">Tidak Ada Status Non-KBM</h5>
+                    <p style="color: #9ca3af; font-size: 14px;">Semua kelas sedang mengikuti jadwal pembelajaran normal</p>
+                </div>
+            </div>
+            
+            <!-- FOOTER -->
+            <footer style="background: white; border-top: 1px solid #e5e7eb; padding: 20px 30px; margin-top: 30px; text-align: center; color: #6b7280; font-size: 13px;">
+                <p class="mb-0">© 2025 Sistem Absensi Guru | v1.0 | Powered by Bootstrap 5</p>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/helpers.js"></script>
+    
+    <script>
+        // Set active menu
+        setActiveMenu('a[href="status-kbm.html"]');
+        
+        // Set today's date as default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('inputTanggal').value = today;
+        
+        // Add Status
+        function addStatus(e) {
+            e.preventDefault();
+            
+            const tanggal = document.getElementById('inputTanggal').value;
+            const kelas = document.getElementById('inputKelas').value;
+            const jamMulai = document.getElementById('inputJamMulai').value;
+            const jamSelesai = document.getElementById('inputJamSelesai').value;
+            const alasan = document.getElementById('inputAlasan').value;
+            const keterangan = document.getElementById('inputKeterangan').value;
+            
+            if (parseInt(jamMulai) >= parseInt(jamSelesai)) {
+                showToast('⚠️ Jam mulai harus lebih kecil dari jam selesai!', 'warning');
+                return;
+            }
+            
+            const newId = Math.max(...Array.from(document.querySelectorAll('#status-table tr[data-id]')).map(r => parseInt(r.getAttribute('data-id'))), 0) + 1;
+            const newRow = document.createElement('tr');
+            newRow.setAttribute('data-id', newId);
+            newRow.setAttribute('data-tanggal', tanggal);
+            newRow.setAttribute('data-kelas', kelas);
+            newRow.setAttribute('data-jam', `${jamMulai}-${jamSelesai}`);
+            newRow.setAttribute('data-alasan', alasan);
+            newRow.setAttribute('data-keterangan', keterangan);
+            
+            const alasanMap = {
+                'upacara': 'Upacara Bendera',
+                'kegiatan': 'Kegiatan Khusus',
+                'rapat': 'Rapat',
+                'pelatihan': 'Pelatihan',
+                'libur': 'Libur/Hari Khusus',
+                'lainnya': 'Lainnya'
+            };
+            
+            const colorMap = {
+                'upacara': 'warning',
+                'kegiatan': 'success',
+                'rapat': 'info',
+                'pelatihan': 'info',
+                'libur': 'danger',
+                'lainnya': 'secondary'
+            };
+            
+            newRow.innerHTML = `
+                <td>${newId}</td>
+                <td><strong>${kelas}</strong></td>
+                <td><small>${tanggal}</small></td>
+                <td><small>Jam ${jamMulai}-${jamSelesai}</small></td>
+                <td><span class="badge bg-${colorMap[alasan]}">${alasanMap[alasan]}</span></td>
+                <td><small>${keterangan || '-'}</small></td>
+                <td><span class="badge bg-info">Aktif</span></td>
+                <td>
+                    <button class="btn btn-sm btn-danger" onclick="deleteStatus(${newId})">
+                        <i class="bi bi-trash"></i> Hapus
+                    </button>
+                </td>
+            `;
+            
+            document.querySelector('#status-table tbody').appendChild(newRow);
+            
+            // Hide empty state if visible
+            document.getElementById('empty-state').style.display = 'none';
+            
+            // Reset form
+            document.getElementById('formStatus').reset();
+            document.getElementById('inputTanggal').value = today;
+            
+            showToast('✅ Status Non-KBM berhasil ditambahkan!', 'success');
+        }
+        
+        // Delete Status
+        function deleteStatus(id) {
+            if (confirmDelete('Apakah Anda yakin ingin menghapus status Non-KBM ini?')) {
+                const row = document.querySelector(`tr[data-id="${id}"]`);
+                row.remove();
+                
+                // Show empty state if no rows left
+                if (document.querySelectorAll('#status-table tr[data-id]').length === 0) {
+                    document.getElementById('empty-state').style.display = 'block';
+                }
+                
+                showToast('✅ Status Non-KBM berhasil dihapus!', 'success');
+            }
+        }
+    </script>
+</body>
+</html>

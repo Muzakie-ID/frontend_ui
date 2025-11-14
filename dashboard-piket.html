@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Guru Piket - Sistem Absensi Guru</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+    
+    <style>
+        .action-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+        
+        .action-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            transform: translateY(-5px);
+        }
+        
+        .action-card-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .action-card-title {
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+        
+        .action-card-desc {
+            font-size: 13px;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <h5><i class="bi bi-diagram-3"></i> Absensi Guru</h5>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li>
+                    <a href="dashboard-piket.html" class="active">
+                        <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                    </a>
+                </li>
+                
+                <li class="open">
+                    <a href="#" onclick="event.preventDefault();">
+                        <i class="bi bi-check-circle me-2"></i> Absensi
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </a>
+                    <ul class="sidebar-submenu">
+                        <li><a href="absensi-kehadiran.html"><i class="bi bi-person-check me-2"></i> Kehadiran Guru</a></li>
+                        <li><a href="absensi-mengajar.html"><i class="bi bi-people me-2"></i> Absensi Mengajar</a></li>
+                    </ul>
+                </li>
+                
+                <li>
+                    <a href="#" onclick="event.preventDefault();">
+                        <i class="bi bi-gear-fill me-2"></i> Pengaturan
+                        <i class="bi bi-chevron-down float-end"></i>
+                    </a>
+                    <ul class="sidebar-submenu">
+                        <li><a href="status-kbm.html"><i class="bi bi-exclamation-circle me-2"></i> Status KBM</a></li>
+                    </ul>
+                </li>
+            </ul>
+            
+            <hr style="border-color: rgba(255,255,255,0.2); margin: 30px 0;">
+            
+            <div style="padding: 20px; text-align: center; font-size: 13px; color: rgba(255,255,255,0.7);">
+                <p class="mb-2">👤 <strong>Budi Santoso</strong></p>
+                <p class="mb-0">Guru Piket</p>
+                <a href="index.html" style="color: rgba(255,255,255,0.9); text-decoration: none; margin-top: 15px; display: block;">
+                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                </a>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <header class="navbar-top">
+                <div class="navbar-brand-left">
+                    <button class="hamburger-btn" onclick="toggleSidebar()">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+                
+                <div class="navbar-right">
+                    <!-- Time Display -->
+                    <div style="text-align: right; font-size: 14px; color: #6b7280;">
+                        <div id="current-time" style="font-weight: 600; color: #111827;">--:--:--</div>
+                    </div>
+                    
+                    <!-- User Menu -->
+                    <div class="navbar-user" data-bs-toggle="dropdown">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 18px;">
+                            B
+                        </div>
+                        <div class="navbar-user-info">
+                            <p class="user-name">Budi Santoso</p>
+                            <p class="user-role">Guru Piket</p>
+                        </div>
+                    </div>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-person me-2"></i> Profil
+                        </a>
+                        <hr class="dropdown-divider">
+                        <a class="dropdown-item" href="index.html">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- PAGE HEADER -->
+            <div class="page-header">
+                <h1><i class="bi bi-speedometer2"></i> Dashboard Guru Piket</h1>
+                <p class="text-muted mb-0">
+                    <i class="bi bi-calendar-event"></i> 
+                    <span id="full-date"></span>
+                </p>
+            </div>
+            
+            <!-- PAGE CONTENT -->
+            <div class="page-content">
+                <!-- Greeting Section -->
+                <div class="card mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                    <div class="card-body">
+                        <h4 style="margin: 0; display: flex; align-items: center; gap: 10px;">
+                            👋 Halo, Budi Santoso!
+                        </h4>
+                        <p style="margin: 8px 0 0; opacity: 0.9;">Selamat datang di Sistem Absensi Guru</p>
+                    </div>
+                </div>
+                
+                <!-- Main Action Cards -->
+                <h6 style="margin-bottom: 20px; font-weight: 700; color: #111827;">
+                    <i class="bi bi-lightning-fill"></i> Menu Utama
+                </h6>
+                <div class="row mb-5">
+                    <div class="col-md-6">
+                        <a href="absensi-kehadiran.html" class="action-card">
+                            <div class="action-card-icon">✓</div>
+                            <div class="action-card-title">Absensi Kehadiran Guru</div>
+                            <div class="action-card-desc">Input status kehadiran semua guru di kantor</div>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="absensi-mengajar.html" class="action-card">
+                            <div class="action-card-icon">📍</div>
+                            <div class="action-card-title">Absensi Guru Mengajar</div>
+                            <div class="action-card-desc">Input status guru mengajar per jam di kelas</div>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Secondary Actions -->
+                <h6 style="margin-bottom: 20px; font-weight: 700; color: #111827;">
+                    <i class="bi bi-sliders"></i> Pengaturan Harian
+                </h6>
+                <div class="row mb-5">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3">
+                                    <i class="bi bi-exclamation-circle"></i> Status Kelas Non-KBM
+                                </h6>
+                                <p class="mb-3" style="font-size: 14px; color: #6b7280;">
+                                    Tandai kelas untuk hari/jam tertentu sebagai non-KBM (PKL, kunjungan, acara)
+                                </p>
+                                <a href="status-kbm.html" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-pencil me-2"></i> Set Status KBM
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="card-title mb-3">
+                                    <i class="bi bi-bell-fill"></i> Upacara Senin
+                                </h6>
+                                <p class="mb-3" style="font-size: 14px; color: #6b7280;">
+                                    Toggle aktivasi/nonaktifan upacara untuk hari Senin
+                                </p>
+                                <button class="btn btn-sm btn-warning" onclick="toggleUpacara()">
+                                    <i class="bi bi-toggle-on me-2"></i> <span id="upacara-status">ON</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status Summary -->
+                <h6 style="margin-bottom: 20px; font-weight: 700; color: #111827;">
+                    <i class="bi bi-graph-up"></i> Ringkasan Status Hari Ini
+                </h6>
+                <div class="row mb-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="summary-card success">
+                            <div class="summary-card-icon">✓</div>
+                            <h6>Hadir</h6>
+                            <div class="number">28</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="summary-card warning">
+                            <div class="summary-card-icon">📋</div>
+                            <h6>Izin</h6>
+                            <div class="number">5</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="summary-card danger">
+                            <div class="summary-card-icon">🤒</div>
+                            <h6>Sakit</h6>
+                            <div class="number">3</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="summary-card info">
+                            <div class="summary-card-icon">❌</div>
+                            <h6>Alpa</h6>
+                            <div class="number">2</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Alert Section -->
+                <h6 style="margin-bottom: 15px; font-weight: 700; color: #111827;">
+                    <i class="bi bi-exclamation-triangle"></i> Perhatian
+                </h6>
+                <div class="alert alert-info" style="margin-bottom: 15px;">
+                    <strong>ℹ️ Informasi:</strong> Sistem absensi sudah siap untuk input hari ini (Kamis, 13 November 2025).
+                </div>
+                <div class="alert alert-warning" style="margin-bottom: 0;">
+                    <strong>⚠️ Pengingat:</strong> Pastikan semua guru sudah diinput statusnya sebelum akhir hari kerja.
+                </div>
+            </div>
+            
+            <!-- FOOTER -->
+            <footer style="background: white; border-top: 1px solid #e5e7eb; padding: 20px 30px; margin-top: 30px; text-align: center; color: #6b7280; font-size: 13px;">
+                <p class="mb-0">© 2025 Sistem Absensi Guru | v1.0 | Powered by Bootstrap 5</p>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="assets/js/main.js"></script>
+    
+    <script>
+        // Set active menu
+        setActiveMenu('a[href="dashboard-piket.html"]');
+        
+        // Update date
+        document.getElementById('full-date').textContent = formatDateID(new Date());
+        
+        // Toggle upacara
+        let upacaraStatus = true;
+        function toggleUpacara() {
+            upacaraStatus = !upacaraStatus;
+            document.getElementById('upacara-status').textContent = upacaraStatus ? 'ON' : 'OFF';
+            showToast(`Upacara Senin: ${upacaraStatus ? 'DIAKTIFKAN' : 'DINONAKTIFKAN'}`, 'success');
+        }
+    </script>
+</body>
+</html>
